@@ -80,23 +80,23 @@ class TrainerStaticHandler(http.server.SimpleHTTPRequestHandler):
         return super().do_GET()
 
 
-def start_static() -> bool:
-    """Статика тренажёра на 8890."""
-    if _port_busy(STATIC_PORT):
-        log(f"порт {STATIC_PORT} уже занят — статика уже работает, пропускаю")
+def start_static(host="127.0.0.1", port=STATIC_PORT) -> bool:
+    """Статика тренажёра (по умолчанию на 8890)."""
+    if _port_busy(port):
+        log(f"порт {port} уже занят — статика уже работает, пропускаю")
         return True
     try:
         handler = functools.partial(TrainerStaticHandler, directory=str(ROOT))
-        srv = http.server.ThreadingHTTPServer(("127.0.0.1", STATIC_PORT), handler)
+        srv = http.server.ThreadingHTTPServer((host, port), handler)
     except OSError as e:
-        log(f"не удалось поднять статику на {STATIC_PORT}: {e}")
+        log(f"не удалось поднять статику на {port}: {e}")
         return False
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     try:
         stamp = (ROOT / "build.txt").read_text(encoding="utf-8").strip()
     except OSError:
         stamp = "?"
-    log(f"тренажёр: http://127.0.0.1:{STATIC_PORT} (папка {ROOT}, сборка {stamp})")
+    log(f"тренажёр: http://{host}:{port} (папка {ROOT}, сборка {stamp})")
     return True
 
 
@@ -229,9 +229,11 @@ def main():
     ap = argparse.ArgumentParser(description="Запуск тренажёра целиком (статика + ИИ-мост)")
     ap.add_argument("--no-ai", action="store_true", help="не поднимать ИИ-мост")
     ap.add_argument("--once", action="store_true", help="запустить, проверить и выйти (для теста)")
+    ap.add_argument("--host", default="127.0.0.1", help="адрес статики (0.0.0.0 — для Docker)")
+    ap.add_argument("--port", type=int, default=STATIC_PORT, help="порт статики")
     args = ap.parse_args()
 
-    ok_static = start_static()
+    ok_static = start_static(host=args.host, port=args.port)
     if not args.no_ai:
         try:
             ensure_ai_infrastructure()

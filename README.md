@@ -16,6 +16,25 @@
 от лабораторной PostgreSQL. Инфраструктурный Compose нужен для учебных упражнений и
 демонстрации эксплуатационных практик, не является backend TeAIcher.
 
+## Установка для других (без установки)
+
+Самый простой способ: клонировать репозиторий и запустить тренажёр из папки `sysadmin-trainer`:
+
+```bash
+git clone https://github.com/shakinartem/junior-infra-lab.git
+cd junior-infra-lab/sysadmin-trainer
+python serve.py --no-ai
+```
+
+Откройте http://127.0.0.1:8890.
+
+Для других пользователей / машинах есть установщики и Docker:
+
+- `./install.sh` (Linux/macOS), `.\install.ps1` (Windows) в `sysadmin-trainer/`
+- Docker: `docker compose -f docker-compose.trainer.yml up -d` из корня репозитория
+
+Подробности: [docs/install.md](docs/install.md).
+
 ## Архитектура и интеграции
 
 ```text

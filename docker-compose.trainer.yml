@@ -1,0 +1,12 @@
+# Контейнер только для тренажёра TeAIcher (статика на 8890, без ИИ-моста).
+# Запуск: docker compose -f docker-compose.trainer.yml up -d
+name: trainer
+
+services:
+  trainer:
+    build:
+      context: ./sysadmin-trainer
+      dockerfile: Dockerfile
+    ports:
+      - "8890:8890"
+    restart: unless-stopped

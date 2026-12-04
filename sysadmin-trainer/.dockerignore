@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.git/
+trainer.log
+watchdog.log
+trainer-progress.json
+*.md
+test-*.js
