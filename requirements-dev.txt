@@ -1,0 +1,4 @@
+-r app/requirements.txt
+pytest==8.3.5
+httpx==0.28.1
+ansible-core==2.18.3

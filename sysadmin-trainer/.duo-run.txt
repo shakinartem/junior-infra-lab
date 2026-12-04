@@ -1,0 +1,30 @@
+=== Разговор двух ИИ: партнёр ↔ студент ===
+тема: work, coffee and weekends · реплик: 8 · модель партнёра: по выбору моста
+
+[1] Партнёр (5.9 с, deepseek-v4.1-flash): Hey, good to see you! So, tell me — how's your week going, busy with work or kinda chill?
+      Студент (2.7 с): Hey, good to see you too! My week is pretty busy with work, but I enjoy it. I have much tasks today, but I will finish them soon.
+[2] Партнёр (2.1 с, solar-mini4:free): Nice, I'm glad you enjoy it! Do you usually drink coffee while working, or do you prefer to take breaks?
+      Студент (26.1 с): Yeah, I always
+[3] Партнёр (7.8 с, qwen3.8-omni-flash): Oh, so coffee is definitely part of your routine! How many cups do you usually have on a busy day?
+      FIX: "Yeah, I always" — не хватает действия; лучше: "Yeah, I always drink coffee."
+      SCORE: 70
+      Студент (5.6 с): I have much tasks on busy days, so I drink four cups of strong coffee to stay awake. It helps me fix the server bugs faster.
+      ⏳ пул не ответил (TimeoutError('timed out')) — повтор 1
+[4] Партнёр (2.5 с, deepseek-v4-1-flash-1017): Four cups, wow, that's a lot of strong coffee! So does the coffee actually help you fix those server bugs faster, or is it just the habit?
+      Студент (2.1 с): Yeah, it really helps me focus, especially when I'm stuck debugging something boring. I had a server crash last night, so coffee kinda saved me.
+      (подхват: реплика без вопроса, добавлено «What about you?»)
+[5] Партнёр (3.1 с, gemini-3-8-flash): Oh man, a What about you?
+      Студент (6.7 с): (студент промолчал)
+      ⏳ пул не ответил (HTTP 502 {"ok": false, "error": "все модели из цепочки не от) — повтор 1
+      ⏳ пул не ответил (HTTP 502 {"ok": false, "error": "модели вернули пустой ответ) — повтор 2
+[6] ПАРТНЁР НЕ ОТВЕТИЛ (8.8 с): HTTP 502 {"ok": false, "error": "модели вернули пустой ответ", "attempts": {}}
+
+=== Сводка ===
+Первый кусок текста: средн 4.29 · медиана 3.10 · макс 7.80 с
+Вся реплика:         средн 5.03 · медиана 4.51 · макс 8.75 с
+Реплик с вопросом:   4 из 6
+Придирки к разговорной речи: 1
+   [3] Oh, so coffee is definitely part of your routine! How many c → FIX: "Yeah, I always" — не хватает действия; лучше: "Yeah, I always drink coffee."
+Пропущенные ошибки (FIX пуст там, где ждали): 0
+
+Отчёт: .duo-report.md

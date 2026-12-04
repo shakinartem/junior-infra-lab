@@ -1,0 +1,9 @@
+---
+- name: Подготовить и проверить Junior Infra Lab
+  hosts: infra_lab
+  gather_facts: true
+  roles:
+    - common
+    - docker
+    - nginx
+    - monitoring

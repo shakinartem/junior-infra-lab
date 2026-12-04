@@ -1,0 +1,74 @@
+stages:
+  - lint
+  - test
+  - config
+  - build
+  - security
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+
+cache:
+  paths:
+    - .cache/pip
+
+lint:
+  stage: lint
+  image: python:3.12-slim
+  before_script:
+    - pip install --no-cache-dir yamllint ansible-lint
+  script:
+    - python -m compileall -q app/src
+    - yamllint .
+    - ansible-lint ansible
+
+unit-tests:
+  stage: test
+  image: python:3.12-slim
+  before_script:
+    - pip install --no-cache-dir -r requirements-dev.txt
+  script:
+    - python -m pytest
+
+trainer-tests:
+  stage: test
+  image: node:22-alpine
+  script:
+    - cd sysadmin-trainer && for test in test-*.js; do node "$test" || exit 1; done
+    - cd ../study-dashboard && node test-render.js
+
+compose-config:
+  stage: config
+  image: docker:27-cli
+  services:
+    - name: docker:27-dind
+      command: ["--tls=false"]
+  script:
+    - docker compose config -q
+
+image-build:
+  stage: build
+  image: docker:27-cli
+  services:
+    - name: docker:27-dind
+      command: ["--tls=false"]
+  script:
+    - docker build --pull -t junior-infra-lab/app:$CI_COMMIT_SHA app
+
+trivy-filesystem:
+  stage: security
+  image:
+    name: aquasec/trivy:0.58.2
+    entrypoint: [""]
+  script:
+    - trivy fs --scanners vuln,misconfig,secret --ignore-unfixed --exit-code 0 --format table .
+
+secret-scan:
+  stage: security
+  image:
+    name: zricethezav/gitleaks:v8.21.2
+    entrypoint: [""]
+  script:
+    - gitleaks detect --source . --no-banner --redact

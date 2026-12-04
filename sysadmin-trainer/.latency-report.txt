@@ -1,0 +1,23 @@
+запрошено                   t_first   t_all  ответила модель / текст
+deepseek-v4-1-flash-1017          —    1.99  (никто)                    ОШИБКА: 
+deepseek-v4-pro                   —    2.18  (никто)                    ОШИБКА: 
+deepseek-v4-1-flash               —   10.04  (никто)                    ОШИБКА: 
+solar-mini-4                      —    1.78  (никто)                    ОШИБКА: 
+gpt-6-luna                        —    4.51  (никто)                    ОШИБКА: 
+muse-ember                        —    1.31  (никто)                    ОШИБКА: 
+mimo-2-6-pro                      —    4.57  (никто)                    ОШИБКА: 
+mimo-2-6-flash                    —    4.19  (никто)                    ОШИБКА: 
+deepai-cyber                      —    2.60  (никто)                    ОШИБКА: 
+crouton-alpha                     —    2.44  (никто)                    ОШИБКА: 
+glyph-cluster                     —    3.79  (никто)                    ОШИБКА: 
+glm-5-3                           —    0.13  (никто)                    ОШИБКА: HTTP Error 502: Bad Gateway
+qwen3-8-omni-flash                —    0.08  (никто)                    ОШИБКА: HTTP Error 502: Bad Gateway
+gemini-3-8-flash                  —    1.80  (никто)                    ОШИБКА: HTTP Error 502: Bad Gateway
+kimi-k3-1-pro                     —    0.04  (никто)                    ОШИБКА: HTTP Error 502: Bad Gateway
+agnes-2-5-flash                   —    0.04  (никто)                    ОШИБКА: HTTP Error 502: Bad Gateway
+pool-fast                         —    0.09  (никто)                    ОШИБКА: HTTP Error 502: Bad Gateway
+pool-tier1                        —    0.08  (никто)                    ОШИБКА: HTTP Error 502: Bad Gateway
+pool-tier2                        —    0.04  (никто)                    ОШИБКА: HTTP Error 502: Bad Gateway
+
+БЫСТРЫЕ (первый кусок < 8 с):
+  ни одной

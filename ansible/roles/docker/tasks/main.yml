@@ -1,0 +1,16 @@
+---
+- name: Проверить Docker Compose configuration
+  ansible.builtin.command:
+    cmd: docker compose -f "{{ infra_lab_compose_file }}" config -q
+  args:
+    chdir: "{{ infra_lab_project_dir }}"
+  register: compose_config
+  changed_when: false
+
+- name: Запустить Compose-стенд по явному флагу
+  ansible.builtin.command:
+    cmd: docker compose -f "{{ infra_lab_compose_file }}" up -d
+  args:
+    chdir: "{{ infra_lab_project_dir }}"
+  when: infra_lab_start_compose | bool
+  changed_when: true

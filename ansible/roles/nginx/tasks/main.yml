@@ -1,0 +1,12 @@
+---
+- name: Проверить доступность Nginx-конфигурации в проекте
+  ansible.builtin.stat:
+    path: "{{ infra_lab_project_dir }}/nginx/nginx.conf"
+  register: nginx_config
+
+- name: Убедиться, что Nginx-конфигурация существует
+  ansible.builtin.assert:
+    that:
+      - nginx_config.stat.exists
+      - nginx_config.stat.isreg
+    fail_msg: "Не найден nginx/nginx.conf в проекте."

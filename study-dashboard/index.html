@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeAIcher — карта обучения: инфраструктура</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-server"></i> TeAIcher · инфраструктурная карта обучения</h1>
+            <p class="subtitle">Учебный маршрут по Linux, сетям, Docker, Git, Ansible, мониторингу и безопасности</p>
+            <div class="progress-overview">
+                <div class="progress-stats">
+                    Выполнено чекпоинтов: <span id="completedCount">0</span> / <span id="totalCheckpoints">0</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+        </header>
+
+        <nav class="day-nav" id="dayNav">
+            <button class="nav-btn active" data-day="overview"><i class="fas fa-home"></i> Обзор</button>
+            <button class="nav-btn" data-day="resources"><i class="fas fa-link"></i> Ресурсы</button>
+            <button class="nav-btn" data-day="courses"><i class="fas fa-route"></i> Курсы</button>
+            <button class="nav-btn" data-day="cards"><i class="fas fa-layer-group"></i> Карточки</button>
+            <button class="nav-btn" data-day="vocab"><i class="fas fa-language"></i> Словарь</button>
+            <button class="nav-btn" data-day="english"><i class="fas fa-graduation-cap"></i> Английский план</button>
+            <div id="dayNavButtons"></div>
+        </nav>
+
+        <main class="main-content">
+            <!-- Обзор -->
+            <section class="content-section active" id="overviewSection">
+                <h2><i class="fas fa-map"></i> Обзор плана</h2>
+                <p class="section-description">Практический маршрут по системному администрированию и инфраструктуре: изучайте темы, выполняйте чекпоинты и отмечайте прогресс.</p>
+
+                <div class="overview-grid">
+                    <div class="overview-card">
+                        <h3><i class="fab fa-linux"></i> Linux & CLI</h3>
+                        <p>Пользователи, права, процессы, логи, сеть, systemd, базовый shell.</p>
+                    </div>
+                    <div class="overview-card">
+                        <h3><i class="fas fa-network-wired"></i> Сети</h3>
+                        <p>TCP/IP, DNS, маршрутизация, iptables/nftables, диагностика (ping, curl, ss/netstat).</p>
+                    </div>
+                    <div class="overview-card">
+                        <h3><i class="fab fa-docker"></i> Контейнеры</h3>
+                        <p>Docker, Docker Compose, сети, volumes, multi-stage, базовый Dockerfile.</p>
+                    </div>
+                    <div class="overview-card">
+                        <h3><i class="fas fa-code-branch"></i> Git & IaC</h3>
+                        <p>Git workflow, SSH, Ansible основы, переменные, плейбуки, идемпотентность.</p>
+                    </div>
+                    <div class="overview-card">
+                        <h3><i class="fas fa-chart-line"></i> Мониторинг</h3>
+                        <p>Prometheus, Node Exporter, Grafana, метрики, базовые алерты.</p>
+                    </div>
+                    <div class="overview-card">
+                        <h3><i class="fas fa-shield-alt"></i> Бэкапы & Безопасность</h3>
+                        <p>Backup/restore, firewalls, SSH hardening, логи, incident runbooks.</p>
+                    </div>
+                </div>
+
+                <h3 style="margin: 2rem 0 1rem;"><i class="fas fa-calendar-week"></i> Дни подготовки</h3>
+                <div class="days-overview" id="daysOverview"></div>
+            </section>
+
+            <!-- Ресурсы -->
+            <section class="content-section" id="resourcesSection">
+                <h2><i class="fas fa-link"></i> Подборка ссылок под каждый день</h2>
+                <p class="section-description">Всё собрано в одном месте: теория, практика, видео, подкасты, тренажёры. Просто кликаешь и потребляешь.</p>
+                <div class="resources-container" id="resourcesContainer"></div>
+            </section>
+
+            <!-- Курсы -->
+            <section class="content-section" id="coursesSection">
+                <h2><i class="fas fa-route"></i> Курсы и маршруты по дням</h2>
+                <p class="section-description">Пошаговые курсы, которые идут параллельно с днями. Открывай в новой вкладке.</p>
+                <div class="lessons-list" id="coursesContainer"></div>
+            </section>
+
+            <!-- Карточки самопроверки -->
+            <section class="content-section" id="cardsSection">
+                <h2><i class="fas fa-layer-group"></i> Карточки самопроверки</h2>
+                <p class="section-description">Сначала ответь вслух своими словами, только потом открывай эталонный ответ. Отмечай «проверено», чтобы отслеживать прогресс.</p>
+                <div id="cardsContainer"></div>
+            </section>
+
+            <!-- Секции дней (генерируются из data.js) -->
+            <div id="daySections"></div>
+
+            <!-- Словарь -->
+            <section class="content-section" id="vocabSection">
+                <h2><i class="fas fa-language"></i> Технический английский словарь</h2>
+                <p class="section-description">Ключевые термины для чтения man-страниц, документации и технических собеседований.</p>
+                <div class="vocab-grid" id="vocabGrid"></div>
+            </section>
+
+            <!-- План по английскому -->
+            <section class="content-section" id="englishSection">
+                <h2><i class="fas fa-graduation-cap"></i> Ежедневный план по английскому</h2>
+                <p class="section-description">Минимум 30–45 минут в день. Фокус на чтении, аудировании и говорении.</p>
+                <div class="english-plan" id="englishPlan"></div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>Junior Prep Dashboard • Прогресс сохраняется в localStorage браузера</p>
+        </footer>
+    </div>
+
+    <script src="data.js?v=8"></script>
+    <script src="app.js?v=8"></script>
+</body>
+</html>

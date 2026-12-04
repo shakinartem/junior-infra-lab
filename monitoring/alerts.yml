@@ -1,0 +1,54 @@
+groups:
+  - name: junior-infra-lab
+    rules:
+      - alert: AppTargetDown
+        expr: up{job="app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: app
+        annotations:
+          summary: "Приложение недоступно для Prometheus"
+          description: "Scrape target app не отвечает больше минуты."
+          runbook: "docs/incidents/prometheus-target-down.md"
+
+      - alert: DatabaseNotReady
+        expr: database_ready == 0
+        for: 2m
+        labels:
+          severity: critical
+          service: app
+        annotations:
+          summary: "Приложение не видит PostgreSQL"
+          description: "Readiness приложения сообщает о проблеме с базой."
+          runbook: "docs/incidents/postgres-backup-restore.md"
+
+      - alert: AppHigh5xxRate
+        expr: |
+          sum(rate(http_requests_total{job="app", status=~"5.."}[5m]))
+          /
+          clamp_min(sum(rate(http_requests_total{job="app"}[5m])), 1)
+          > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          service: app
+        annotations:
+          summary: "Высокая доля HTTP 5xx"
+          description: "Более 5% запросов приложения завершаются ошибкой за 5 минут."
+          runbook: "docs/incidents/nginx-502.md"
+
+      - alert: AppHighP95Latency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket{job="app"}[5m]))
+          ) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+          service: app
+        annotations:
+          summary: "Высокая p95 latency приложения"
+          description: "p95 длительности запросов выше 500 мс."
+          runbook: "docs/incidents/cpu-throttling.md"

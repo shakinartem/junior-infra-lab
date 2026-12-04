@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="trainer-build" content="20261130-204736">
+    <title>TeAIcher — обучающая платформа с курсами и практикой</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=20261130-204736">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-left">
+            <button class="logo-btn" id="courseToggle" title="Выбрать курс">
+                <span class="logo">TeAIcher</span>
+            </button>
+            <span class="server-badge course-badge" id="courseBadge" title="">⚙️ Linux / SysAdmin</span>
+            <span class="xp-chip" id="xpChip" title="Опыт: +10 за шаг, +50 за день, −5 за подсказку в испытании">0 XP · уровень 1</span>
+        </div>
+        <div class="topbar-center">
+            <span class="hint-chip" id="dockerHint">контейнеров: —</span>
+            <span class="hint-chip" id="servicesHint">сервисов: —</span>
+        </div>
+        <div class="topbar-right">
+            <button class="mode-btn active" id="modeLessons">Уроки</button>
+            <button class="mode-btn" id="modeSandbox">Песочница</button>
+            <button class="mode-btn" id="courseExamBtn" style="display:none">🎓 Экзамен</button>
+            <button class="mode-btn" id="placementBtn" style="display:none" title="Входное тестирование: определить уровень и стартовый урок">🎯 Тест уровня</button>
+            <button class="mode-btn" id="dialogueBtn" title="Диалоги и разговоры: сценарии, темы, живой ИИ">💬 Диалоги</button>
+            <button class="mode-btn" id="aiTalkBtn" title="Начать живой разговор с ИИ прямо сейчас">🤖 ИИ-беседа</button>
+            <button class="mode-btn" id="audioToggle" title="Аудирование: технический английский">🎧 Аудио</button>
+            <button class="mode-btn ghost" id="soundToggle" title="Звук успеха">🔔</button>
+            <button class="mode-btn ghost" id="resetMachine" title="Вернуть srv-lab в исходное состояние">↺ Машина</button>
+        </div>
+    </header>
+
+    <!-- Панель выбора курсов -->
+    <div class="audio-panel" id="coursePanel" style="display:none">
+        <div class="audio-panel-head">
+            <h2>🎓 Курсы платформы</h2>
+            <span class="audio-tip">Прогресс каждого курса хранится отдельно. Выбери направление — остальное подстроится.</span>
+            <button class="audio-close" id="courseClose">✕</button>
+        </div>
+        <div class="course-grid" id="courseGrid"></div>
+    </div>
+
+    <!-- Экзаменационный оверлей (языки, программирование, пентест, входные тесты) -->
+    <div class="audio-panel exam-panel" id="examPanel" style="display:none">
+        <div class="audio-panel-head">
+            <h2 id="examPanelTitle">🎓 Экзамен</h2>
+            <span class="audio-tip" id="examPanelTip">Одна попытка на вопрос, без подсказок. Итог — по секциям.</span>
+            <button class="audio-close" id="examPanelClose">✕</button>
+        </div>
+        <div class="exam-body" id="examBody"></div>
+    </div>
+
+    <!-- Панель разговоров: сценарии и свободные темы + разбор ошибок -->
+    <div class="audio-panel" id="dialoguePanel" style="display:none">
+        <div class="audio-panel-head">
+            <h2>💬 Разговоры: говорение с собеседником</h2>
+            <span class="audio-tip">Собеседник говорит голосом, ты отвечаешь микрофоном или текстом. В конце — разбор: ошибки с правилами, метрики речи, транскрипт и отработка фраз.</span>
+            <button class="audio-close" id="dialogueClose">✕</button>
+        </div>
+        <div class="talk-voice-row">
+            <span>🗣 Голос ИИ:</span>
+            <select id="dlgVoiceSelect" class="voice-select"></select>
+            <button class="audio-btn" id="dlgVoiceTestBtn">🔊 проверить</button>
+            <button class="audio-btn" id="talkDiagBtn" title="Проверить голос, микрофон, мост и модель">🔍 Проверка</button>
+            <label class="conv-ai-toggle"><input type="checkbox" id="dlgSpeakToggle" checked> озвучивать реплики</label>
+            <label class="conv-ai-toggle" title="Субтитры: показывать текст собеседника на экране"><input type="checkbox" id="dlgCaptionsToggle" checked> CC субтитры</label>
+            <span id="dlgBridgeStatus" class="ai-meta"></span>
+            <span id="dlgVoiceHint" class="ai-meta"></span>
+            <button class="audio-btn" id="talkChannelBtn" title="Свой OpenAI-совместимый эндпоинт: работает, даже если пул моделей лежит">🔑 Свой API</button>
+        </div>
+        <div class="talk-channel-row" id="talkChannelRow" style="display:none">
+            <span class="ai-meta">Свой канал (необязательно): ключ хранится только на локальном мосте 127.0.0.1, в браузер и в репозиторий не попадает.</span>
+            <div class="talk-channel-fields">
+                <input id="chanBase" class="voice-select" placeholder="https://api.example.com/v1" autocomplete="off">
+                <input id="chanKey" class="voice-select" type="password" placeholder="ключ API" autocomplete="off">
+                <input id="chanModel" class="voice-select" placeholder="модель (например gpt-4o-mini)" autocomplete="off">
+                <button class="audio-btn" id="chanSaveBtn">💾 Включить</button>
+                <button class="audio-btn" id="chanOffBtn">⏻ Выключить</button>
+                <span id="chanStatus" class="ai-meta"></span>
+            </div>
+        </div>
+        <div class="talk-tabs">
+            <button class="talk-tab active" id="tabScenarios">📜 Сценарии (7)</button>
+            <button class="talk-tab" id="tabTopics">🗣 Свободный разговор</button>
+            <button class="talk-tab" id="tabMistakes">📖 Мои ошибки</button>
+        </div>
+        <div class="dialogue-list" id="dialogueList"></div>
+        <div class="dialogue-body" id="dialogueBody"></div>
+        <div id="talkDiag" style="max-width:900px;margin:0 auto 0.6rem"></div>
+        <div class="dialogue-list" id="convList" style="display:none"></div>
+        <div class="dialogue-body" id="convBody" style="display:none"></div>
+        <div class="dialogue-body" id="mistakesBody" style="display:none"></div>
+    </div>
+
+    <!-- Панель аудирования -->
+    <div class="audio-panel" id="audioPanel" style="display:none">
+        <div class="audio-panel-head">
+            <h2>🎧 Аудирование: английский сисадмина</h2>
+            <span class="audio-count" id="audioCount">0/0 отработано</span>
+            <span class="audio-tip">Слушай ▶ EN, потом повтори вслух фразу. Если непонятно — 🐢, затем проверь себя по переводу.</span>
+            <button class="audio-close" id="audioClose">✕</button>
+        </div>
+        <div class="audio-list" id="audioList"></div>
+    </div>
+
+    <!-- Панель повторения пройденного (интервалы Лейтнера) -->
+    <div class="audio-panel" id="reviewPanel" style="display:none">
+        <div class="audio-panel-head">
+            <h2>📖 Повторение: что нужно вспомнить</h2>
+            <span class="audio-tip">Пройденное возвращается по интервалам: сегодня → через день → 3 → 7 → 16 → 35 дней. «Забыл» — в начало, «вспомнил» — реже.</span>
+            <button class="audio-close" id="reviewClose">✕</button>
+        </div>
+        <div class="review-body" id="reviewBody"></div>
+    </div>
+
+    <main class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-block">
+                <h2 class="sidebar-head" id="programHead">Программа (17 дней)</h2>
+                <div id="lessonNav" class="lesson-nav"></div>
+            </div>
+            <div class="sidebar-block">
+                <h2 class="sidebar-head">XP и достижения</h2>
+                <div id="statsPanel" class="stats-panel"></div>
+                <div class="progress-actions">
+                    <button class="mini-btn" id="exportProgress" title="Скачать прогресс файлом">⬇ Экспорт</button>
+                    <label class="mini-btn" for="importProgress" title="Загрузить прогресс из файла">⬆ Импорт</label>
+                    <input type="file" id="importProgress" accept="application/json" style="display:none">
+                    <button class="mini-btn" id="restoreBtn" title="Восстановить прогресс из автосохранения на диске (локальный мост)" style="display:none">♻ Восстановить</button>
+                    <button class="mini-btn" id="reviewBtn" title="Интервальное повторение пройденного и слабых шагов">📖 Повторение</button>
+                    <button class="mini-btn danger" id="resetProgress" title="Стереть весь прогресс">✕ Сброс</button>
+                </div>
+            </div>
+            <div class="sidebar-block">
+                <div id="stepsPanel" class="steps-panel"></div>
+            </div>
+        </aside>
+
+        <section class="workspace">
+            <div class="task-card" id="taskCard">
+                <div class="task-head">
+                    <h2 id="taskTitle">Загрузка…</h2>
+                </div>
+                <div class="task-theory" id="taskTheory"></div>
+                <div class="task-text" id="taskText"></div>
+                <div class="task-commands" id="taskCommands"></div>
+                <div class="task-actions">
+                    <button class="continue-btn" id="continueBtn">Продолжить с терминалом ↓</button>
+                </div>
+            </div>
+
+            <div class="terminal" id="terminal">
+                <div class="terminal-titlebar">
+                    <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                    <span class="terminal-title">student@srv-lab — bash</span>
+                </div>
+                <div class="terminal-scroll" id="termScroll">
+                    <div id="termOutput" class="term-output"></div>
+                    <div class="term-input-row">
+                        <span id="termPromptLabel" class="term-prompt">student@srv-lab:~$</span>
+                        <input id="termInput" class="term-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="введи команду и нажми Enter…">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/fs.js?v=20261130-204736"></script>
+    <script src="js/shell.js?v=20261130-204736"></script>
+    <script src="js/lessons.js?v=20261130-204736"></script>
+    <script src="js/lessons-advanced.js?v=20261130-204736"></script>
+    <script src="js/speech.js?v=20261130-204736"></script>
+    <script src="js/mic.js?v=20261130-204736"></script>
+    <script src="js/ai.js?v=20261130-204736"></script>
+    <script src="js/exercise.js?v=20261130-204736"></script>
+    <script src="js/exam.js?v=20261130-204736"></script>
+    <script src="js/placement.js?v=20261130-204736"></script>
+    <script src="js/dialogue.js?v=20261130-204736"></script>
+    <script src="js/conversation.js?v=20261130-204736"></script>
+    <script src="js/mistakes.js?v=20261130-204736"></script>
+    <script src="js/review.js?v=20261130-204736"></script>
+    <script src="js/courses/english.js?v=20261130-204736"></script>
+    <script src="js/courses/esperanto.js?v=20261130-204736"></script>
+    <script src="js/courses/python.js?v=20261130-204736"></script>
+    <script src="js/courses/pentest.js?v=20261130-204736"></script>
+    <script src="js/courses/sql.js?v=20261130-204736"></script>
+    <script src="js/courses/git.js?v=20261130-204736"></script>
+    <script src="js/courses/crypto.js?v=20261130-204736"></script>
+    <script src="js/courses/networks.js?v=20261130-204736"></script>
+    <script src="js/courses/kubernetes.js?v=20261130-204736"></script>
+    <script src="js/courses/ansible.js?v=20261130-204736"></script>
+    <script src="js/courses/monitoring.js?v=20261130-204736"></script>
+    <script src="js/courses/math-analysis.js?v=20261130-204736"></script>
+    <script src="js/courses/diffeq.js?v=20261130-204736"></script>
+    <script src="js/courses/probability.js?v=20261130-204736"></script>
+    <script src="js/courses/marketing.js?v=20261130-204736"></script>
+    <script src="js/courses/interview.js?v=20261130-204736"></script>
+    <script src="js/courses/jobs.js?v=20261130-204736"></script>
+    <script src="js/courses/registry.js?v=20261130-204736"></script>
+    <script src="js/app.js?v=20261130-204736"></script>
+    <script id="trainer-build-check">
+    // Авто-обновление страницы: сервер отдаёт штамп сборки в /api/build.
+    // Если он новее, чем мета этой страницы — переходим на свежий URL (обходит кэш).
+    // Защита от цикла: одна попытка перехода за сессию, затем — баннер с Ctrl+F5.
+    (function () {
+        var meta = document.querySelector('meta[name="trainer-build"]');
+        var mine = meta ? meta.getAttribute('content') : '';
+        function banner(text) {
+            var el = document.getElementById('buildBanner');
+            if (!el) {
+                el = document.createElement('div');
+                el.id = 'buildBanner';
+                el.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;' +
+                    'background:#1d4ed8;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;' +
+                    'box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:90vw;text-align:center';
+                document.body.appendChild(el);
+            }
+            el.textContent = text;
+        }
+        function check() {
+            fetch('/api/build', { cache: 'no-store' })
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    if (!d || !d.build || !mine || d.build === mine) return;
+                    var tried = '';
+                    try { tried = sessionStorage.getItem('trainer-build-tried') || ''; } catch (e) { /* ignore */ }
+                    if (tried === d.build) {
+                        banner('Вышло обновление (' + d.build + '). Нажми Ctrl+F5, чтобы загрузить его.');
+                        return;
+                    }
+                    try { sessionStorage.setItem('trainer-build-tried', d.build); } catch (e) { /* ignore */ }
+                    var u = new URL(location.href);
+                    u.searchParams.set('v', d.build);
+                    location.replace(u.toString());
+                })
+                .catch(function () { /* сервер проверки недоступен — не мешаем работе */ });
+        }
+        check();
+        setInterval(check, 5 * 60 * 1000);
+        // Возврат к вкладке/окну — проверяем сразу, не ожидая таймера.
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+        window.addEventListener('focus', check);
+    })();
+    </script>
+</body>
+</html>

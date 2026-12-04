@@ -1,0 +1,41 @@
+# Локальные секреты и окружение
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.coverage
+htmlcov/
+
+# Ansible
+*.retry
+ansible/vault-password-file
+
+# Артефакты
+backups/
+reports/
+*.log
+
+# ZCode и IDE
+.zcode/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Тренажёр: локальный автосейв прогресса (личные данные обучения)
+trainer-progress.json
+*.duo-report.md
+
+# Артефакты видео-агента
+.video_agent/
+
+# Одноразовые локальные патч-скрипты
+sysadmin-trainer/.patch_*.py

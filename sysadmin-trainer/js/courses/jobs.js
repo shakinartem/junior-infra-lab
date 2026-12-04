@@ -1,0 +1,255 @@
+// Курс «Вакансии SysAdmin»: то, что реально спрашивают на собеседованиях SysAdmin.
+// Уроки закрывают требования вакансий: bash-скрипты, systemd, ssh/firewall,
+// мониторинг и runbook, бэкапы, CI/CD и безопасность, SQL.
+
+const JOB_LESSONS = [
+    {
+        id: 1,
+        title: 'Bash: скрипты и управление процессами',
+        goal: 'Писать bash-скрипты, проверять код возврата и обрабатывать ошибки.',
+        steps: [
+            {
+                title: 'set, exit, код возврата',
+                theory: '<p><code>set -e</code> — стоп скрипта при первой ошибке. <code>set -euo pipefail</code> — + проверка аргументов (u) + pipefail. <code>exit</code> задаёт код возврата скрипта: 0 — успех, ненулевой — провал. В продакшене проверяй код возврата, а не «похоже, работает».</p><p>Правило: скрипт считается успешным только если код возврата 0.</p>',
+                exercises: [
+                    { type: 'input', prompt: 'Команда, которая немедленно прекращает скрипт при ошибке:', answer: 'set -e', accept: ['set -e'] },
+                    { type: 'input', prompt: 'Что выдаёт код возврата скрипта при успешном завершении:', answer: '0' },
+                    { type: 'choice', prompt: 'Зачем pipefail в set -o pipefail:', options: ['Пайп проверяет код каждого этапа, а не только последний', 'pipefail ускоряет скрипт', 'pipefail скрывает ошибки'], answer: 0 },
+                    { type: 'choice', prompt: 'Как проверить, что команда в пайпе завершилась ошибкой?', options: ['${PIPESTATUS[@]}', 'echo $?', 'exit'], answer: 0 },
+                ],
+            },
+            {
+                title: 'Входные данные и файлы',
+                theory: '<p>Проверяй аргументы: <code>[[ -n "$1" ]]</code> — есть ли первый аргумент; без проверки скрипт падает со странной ошибкой. Файлы: <code>if [[ -f file ]]</code>, <code>echo x >> file</code>, <code>&lt;/dev/null</code> — чтение из null.</p>',
+                exercises: [
+                    { type: 'choice', prompt: 'Как проверить, что передан первый аргумент:', options: ['[[ -n "$1" ]]', 'echo "$1"', 'ls "$1"'], answer: 0 },
+                    { type: 'input', prompt: 'Команда, чтобы записать строку в конец файла:', answer: 'echo "строка" >> file', accept: ['echo "строка" >> file'] },
+                    { type: 'input', prompt: 'Команда, чтобы проверить, существует ли файл:', answer: '[[ -f file ]]', accept: ['[[ -f file ]]'] },
+                ],
+            },
+        ],
+    },
+    {
+        id: 2,
+        title: 'systemd: юниты и управление сервисами',
+        goal: 'Написать юнит, поднять сервис, проверить статус и перезапуск.',
+        steps: [
+            {
+                title: 'Юнит: [Unit], [Service], [Install]',
+                theory: '<p>Юнит состоит из секций: <code>[Unit]</code> (metadata), <code>[Service]</code> (ExecStart, Restart, User, WorkingDirectory), <code>[Install]</code> (WantedBy для автозапуска).</p><p>Команды: <code>systemctl daemon-reload</code> — перечитать юниты, <code>systemctl start/stop/restart юнит</code>, <code>systemctl status юнит</code>.</p>',
+                exercises: [
+                    { type: 'input', prompt: 'Что делает systemctl daemon-reload (одно слово):', answer: 'reload' },
+                    { type: 'choice', prompt: 'Где указывается программа сервиса:', options: ['ExecStart в [Service]', 'WorkingDirectory'], answer: 0 },
+                    { type: 'choice', prompt: 'Ключ секции [Service] для пользователя сервиса:', options: ['User', 'Environment'], answer: 0 },
+                ],
+            },
+            {
+                title: 'Проверка и перезапуск',
+                theory: '<p>Проверка юнта: <code>systemctl cat юнит</code>, <code>systemctl show юнит</code>. Перезапуск: <code>systemctl restart юнит</code>; перезагрузка без остановки: <code>systemctl reload-or-restart</code>.</p>',
+                exercises: [
+                    { type: 'input', prompt: 'Команда, чтобы перечитать юниты после изменения файла юнта:', answer: 'systemctl daemon-reload' },
+                    { type: 'choice', prompt: 'Что делает systemctl status юнит:', options: ['показывает состояние юнта', 'запускает юнит'], answer: 0 },
+                    { type: 'input', prompt: 'Команда, чтобы перезапустить сервис:', answer: 'systemctl restart юнит', accept: ['systemctl restart юнит'] },
+                ],
+            },
+        ],
+    },
+    {
+        id: 3,
+        title: 'ssh и firewall',
+        goal: 'Войти по ssh, собрать информацию и открыть/ограничить порты и источники.',
+        steps: [
+            {
+                title: 'Подключение и навигация',
+                theory: '<p>Подключение: <code>ssh user@host</code> (пароль или ключ). <code>ssh -J user@jump host</code> — через jump-хост. Инструменты: <code>ss -lntp</code> — что слушает порт, <code>lsof -i :22</code> — кто слушает порт.</p>',
+                exercises: [
+                    { type: 'input', prompt: 'Команда для подключения по ssh с jump-вариантом:', answer: 'ssh -J user@jump host', accept: ['ssh -J user@jump host'] },
+                    { type: 'choice', prompt: 'Команда показывает, что слушает порт:', options: ['ss -lntp', 'df -h'], answer: 0 },
+                    { type: 'choice', prompt: 'Что показывает lsof -i :22:', options: ['сетевые сокеты порт 22', 'запущенные процессы'], answer: 0 },
+                ],
+            },
+            {
+                title: 'firewalld / ufw',
+                theory: '<p>firewalld: <code>--add-port=8080/tcp --permanent</code> — открыть, <code>--remove-port</code> — закрыть, <code>--list-ports</code> — показать. ufw: <code>ufw allow 80/tcp</code>, <code>ufw status</code>.</p>',
+                exercises: [
+                    { type: 'input', prompt: 'Команда, чтобы открыть порт 8080 TCP постоянно:', answer: 'firewall-cmd --add-port=8080/tcp --permanent' },
+                    { type: 'choice', prompt: 'Команда покажет активные порты:', options: ['firewall-cmd --list-ports', 'ufw status'], answer: 0 },
+                    { type: 'input', prompt: 'Команда, чтобы запретить вход по порту 22:', answer: 'ufw deny 22', accept: ['ufw deny 22'] },
+                ],
+            },
+        ],
+    },
+    {
+        id: 4,
+        title: 'Мониторинг и runbook',
+        goal: 'Понять, что мониторить, и оформить runbook для инцидентов.',
+        steps: [
+            {
+                title: 'Метрики, логи, алерты',
+                theory: '<p>Три сигнала: метрики — числа во времени, логи — события с деталями, алерты — симптомы, которые срабатывает дежурный.</p><p>Алерт на симптом для пользователя (рост 5xx, рост latency), а не на каждую косвенную метрику.</p>',
+                exercises: [
+                    { type: 'choice', prompt: 'Метрики — это…', options: ['числовые ряды во времени', 'тексты событий'], answer: 0 },
+                    { type: 'choice', prompt: 'На что алертить дежурного?', options: ['на симптомы для пользователя', 'на каждую метрику'], answer: 0 },
+                    { type: 'input', prompt: 'Альтернатива runbook — это (одно слово):', answer: 'runbook', accept: ['runbook'] },
+                ],
+            },
+            {
+                title: 'Что включать в runbook',
+                theory: '<p>Runbook инцидента — шаги: приоритет, суть, что подтвердить (метрики, логи, healthcheck), что сделать (починить, откат, перезапуск), как проверить, что стало нормально, куда писать для разрешения.</p>',
+                exercises: [
+                    { type: 'choice', prompt: 'Что обязательно в runbook инцидента:', options: ['приоритет и шаги действия', 'имена владельцев серверов'], answer: 0 },
+                    { type: 'choice', prompt: 'Runbook должен описывать порядок действий при инциденте:', options: ['такой, как его выполнить', 'только причины'], answer: 0 },
+                ],
+            },
+        ],
+    },
+    {
+        id: 5,
+        title: 'Бэкапы и восстановление',
+        goal: 'Понять типы бэкапов, как проверять полноту и восстанавливать сервис.',
+        steps: [
+            {
+                title: 'Типы бэкапов',
+                theory: '<p>Резервные копии бывают разными: файлы (cp, tar), логические дампы (pg_dump, mysqldump), образы/контейнеры, конфиги. У каждого есть место хранения и частота.</p><p>Правило: бэкап должен быть проверен тестом восстановления — самый хороший бэкап — это тот, который можно вернуть.</p>',
+                exercises: [
+                    { type: 'choice', prompt: 'Какая команда делает дамп PostgreSQL:', options: ['pg_dump', 'cp -r /var/log', 'tar czf backup.tar.gz /etc'], answer: 0 },
+                    { type: 'choice', prompt: 'Бэкап из дампа — это:', options: ['логическая копия базы', 'копия файлов'], answer: 0 },
+                    { type: 'choice', prompt: 'Правило полноты бэкапа:', options: ['проверяйте восстановлением', 'копия всех файлов подряд'], answer: 0 },
+                ],
+            },
+            {
+                title: 'Проверка и восстановление',
+                theory: '<p>Проверка бэкапа: восстанови в отдельный каталог или контейнер и проверь, что сервис стартует и данные на месте.</p><p>Восстановление: развернуть из бэкапа, остановить неверный сервис, перенести данные, проверить (запрос к API/БД, healthcheck, критерии успеха).</p>',
+                exercises: [
+                    { type: 'input', prompt: 'Команда дампа PostgreSQL:', answer: 'pg_dump', accept: ['pg_dump'] },
+                    { type: 'choice', prompt: 'Какой фактор делает бэкап надёжным:', options: ['тестировка восстановления', 'скорость создания'], answer: 0 },
+                    { type: 'choice', prompt: 'Восстановление бэкапа — это:', options: ['вернуть состояние к состоянию на момент бэкапа', 'удалить бэкап'], answer: 0 },
+                ],
+            },
+        ],
+    },
+    {
+        id: 6,
+        title: 'CI/CD и безопасное применение изменений',
+        goal: 'Понять пайплайн и применять изменения безопасно (Ansible, runbook).',
+        steps: [
+            {
+                title: 'Пайплайн и quality gates',
+                theory: '<p>CI: каждый push проверяется автоматически (линт, тесты). CD: изменения применяются через пайплайн. Quality gate — проверка, блокирующая merge при провале.</p>',
+                exercises: [
+                    { type: 'choice', prompt: 'Что делает runner:', options: ['машина-исполнитель для задания CI', 'разработчик'], answer: 0 },
+                    { type: 'choice', prompt: 'Quality gate — это…', options: ['проверка, блокирующая merge при провале', 'забор в CI'], answer: 0 },
+                    { type: 'input', prompt: 'Что обычно проверяет quality gate перед merge:', answer: 'lint и тесты', accept: ['lint и тесты'] },
+                ],
+            },
+            {
+                title: 'Ansible: инвентарь и playbook',
+                theory: '<p>Ansible применяет инвентарь к целевым хостам. Playbook — YAML с задачами. Handlers — выполнение после применения изменений (перезапуск сервиса только при изменении).</p>',
+                exercises: [
+                    { type: 'choice', prompt: 'Ansible — это:', options: ['автоматизация конфигурации через SSH без установки на хостах', 'язык для написания скриптов'], answer: 0 },
+                    { type: 'choice', prompt: 'Что такое handlers:', options: ['задачи, запускаемые после применения изменений', 'пароль для SSH'], answer: 0 },
+                    { type: 'input', prompt: 'Файл инвентаря Ansible (одно слово):', answer: 'inventory', accept: ['inventory'] },
+                ],
+            },
+        ],
+    },
+    {
+        id: 7,
+        title: 'SQL и базовые команды',
+        goal: 'Писать SELECT-запросы, JOIN и агрегировать данные из базы.',
+        steps: [
+            {
+                title: 'SELECT и фильтры',
+                theory: '<p>SELECT выбирает столбцы, FROM — таблица, WHERE фильтрует строки, ORDER BY сортирует, LIMIT число. Агрегаты: COUNT, SUM, AVG.</p>',
+                exercises: [
+                    { type: 'input', prompt: 'Команда для выбора всех строк из таблицы:', answer: 'SELECT * FROM table', accept: ['select * from table'] },
+                    { type: 'input', prompt: 'Команда для подсчёта строк таблицы:', answer: 'SELECT COUNT(*) FROM table', accept: ['select count(*) from table'] },
+                    { type: 'input', prompt: 'Команда для выборки по условию равенства:', answer: 'SELECT * FROM table WHERE id = 1', accept: ['select * from table where id = 1'] },
+                ],
+            },
+            {
+                title: 'JOIN и группировка',
+                theory: '<p>JOIN объединяет таблицы по ключу. GROUP BY группирует, агрегаты считаются по группам.</p>',
+                exercises: [
+                    { type: 'choice', prompt: 'Что делает GROUP BY:', options: ['группирует строки и считает агрегаты по группам', 'сортирует строки'], answer: 0 },
+                    { type: 'input', prompt: 'Команда для соединения двух таблиц по ключу (слова через запятую):', answer: 'JOIN ON', accept: ['join on'] },
+                    { type: 'input', prompt: 'Команда для подсчёта сумму столбца total:', answer: 'SELECT SUM(total) FROM table', accept: ['select sum(total) from table'] },
+                ],
+            },
+        ],
+    },
+];
+const JOB_EXAM = {
+    title: 'Экзамен по вакансиям SysAdmin',
+    intro: 'Четыре секции: bash и systemd, ssh и firewall, мониторинг и бэкапы, CI/CD и SQL.',
+    passScore: 60,
+    sections: [
+        {
+            id: 'bash-systemd',
+            title: 'Секция 1. Bash и systemd',
+            instructions: 'Скрипты, юниты, команды.',
+            questions: [
+                { type: 'input', prompt: 'Команда для перечитки юнитов:', answer: 'systemctl daemon-reload', accept: ['systemctl daemon-reload'] },
+                { type: 'choice', prompt: 'Команда для перезапуска сервиса:', options: ['systemctl restart юнит', 'systemctl reload юнит'], answer: 0 },
+                { type: 'choice', prompt: 'Что делает set -e:', options: ['стоп скрипта при первой ошибке', 'перевод в бэкграунд', 'выход из скрипта'], answer: 0 },
+                { type: 'input', prompt: 'Команда для проверки наличия файла:', answer: '[[ -f file ]]', accept: ['[[ -f file ]]', '[[ -f file ]]' ] },
+            ],
+        },
+        {
+            id: 'ssh-firewall',
+            title: 'Секция 2. ssh и firewall',
+            instructions: 'Подключение и управление портами.',
+            questions: [
+                { type: 'input', prompt: 'Команда для подключения через jump:', answer: 'ssh -J user@jump host', accept: ['ssh -J user@jump host'] },
+                { type: 'input', prompt: 'Команда, чтобы открыть порт 80 постоянно:', answer: 'firewall-cmd --add-port=80/tcp --permanent', accept: ['firewall-cmd --add-port=80/tcp --permanent'] },
+                { type: 'choice', prompt: 'Команда показывает слушающие порты:', options: ['ss -lntp', 'df -h'], answer: 0 },
+                { type: 'choice', prompt: 'Команда для отключения firewall для порта 22:', options: ['ufw deny 22', 'ufw allow 22'], answer: 0 },
+            ],
+        },
+        {
+            id: 'monitoring-backup',
+            title: 'Секция 3. Мониторинг и бэкапы',
+            instructions: 'Что мониторить, runbook, бэкапы.',
+            questions: [
+                { type: 'choice', prompt: 'Что делает pg_dump:', options: ['создаёт дамп базы', 'удаляет таблицу'], answer: 0 },
+                { type: 'input', prompt: 'Команда для выбора всех строк из таблицы:', answer: 'SELECT * FROM table', accept: ['select * from table'] },
+                { type: 'choice', prompt: 'Правило полноты бэкапа:', options: ['проверяйте восстановлением', 'создавайте каждый день'], answer: 0 },
+                { type: 'input', prompt: 'Команда для подсчёта строк таблицы:', answer: 'SELECT COUNT(*) FROM table', accept: ['select count(*) from table'] },
+            ],
+        },
+        {
+            id: 'ci-sql',
+            title: 'Секция 4. CI/CD и SQL',
+            instructions: 'Ansible, quality gate, SQL.',
+            questions: [
+                { type: 'choice', prompt: 'Что такое handlers в Ansible:', options: ['задачи после применения изменений', 'пароль SSH'], answer: 0 },
+                { type: 'choice', prompt: 'Что делает GROUP BY:', options: ['группирует строки и считает агрегаты', 'сортирует строки'], answer: 0 },
+                { type: 'input', prompt: 'Команда для суммы столбца total:', answer: 'SELECT SUM(total) FROM table', accept: ['select sum(total) from table'] },
+                { type: 'choice', prompt: 'Quality gate — это…', options: ['проверка, блокирующая merge при провале', 'пароль'], answer: 0 },
+            ],
+        },
+    ],
+};
+
+const JOB_PLACEMENT = {
+    title: 'Входное тестирование по вакансиям SysAdmin',
+    intro: '10 вопросов: bash, systemd, ssh, firewall, runbook, бэкапы, SQL. Определим стартовый урок.',
+    levels: [
+        { min: 0, name: 'С нуля', startLesson: 1, comment: 'Начнём с базовых команд и скриптов.' },
+        { min: 40, name: 'База есть', startLesson: 3, comment: 'Bash и systemd в порядке: переходи к ssh и firewall.' },
+        { min: 70, name: 'Уверенный уровень', startLesson: 5, comment: 'Сильная база: мониторинг, runbook и бэкапы.' },
+        { min: 90, name: 'Продвинутый', startLesson: 7, comment: 'Сильный уровень: CI/CD, Ansible и SQL.' },
+    ],
+    questions: [
+        { type: 'input', prompt: 'Команда для перечитки юнитов:', answer: 'systemctl daemon-reload', accept: ['systemctl daemon-reload'] },
+        { type: 'input', prompt: 'Команда для подключения через jump:', answer: 'ssh -J user@jump host', accept: ['ssh -J user@jump host'] },
+        { type: 'input', prompt: 'Команда, чтобы открыть порт 8080 постоянно:', answer: 'firewall-cmd --add-port=8080/tcp --permanent', accept: ['firewall-cmd --add-port=8080/tcp --permanent'] },
+        { type: 'input', prompt: 'Команда для подсчёта строк таблицы:', answer: 'SELECT COUNT(*) FROM table', accept: ['select count(*) from table'] },
+        { type: 'input', prompt: 'Команда дампа PostgreSQL:', answer: 'pg_dump', accept: ['pg_dump'] },
+        { type: 'input', prompt: 'Команда для выбора всех строк из таблицы:', answer: 'SELECT * FROM table', accept: ['select * from table'] },
+        { type: 'input', prompt: 'Команда для перезапуска сервиса:', answer: 'systemctl restart юнит', accept: ['systemctl restart юнит'] },
+        { type: 'input', prompt: 'Команда для проверки наличия файла:', answer: '[[ -f file ]]', accept: ['[[ -f file ]]'] },
+        { type: 'input', prompt: 'Команда, чтобы записать строку в конец файла:', answer: 'echo "строка" >> file', accept: ['echo "строка" >> file'] },
+        { type: 'input', prompt: 'Команда для подключения по ssh:', answer: 'ssh user@host', accept: ['ssh user@host'] },
+    ],
+};

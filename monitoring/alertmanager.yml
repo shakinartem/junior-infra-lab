@@ -1,0 +1,14 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: local-sink
+  group_by: [alertname, service]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+# Локальный receiver намеренно не отправляет данные во внешние сервисы.
+# Для реального стенда здесь должен быть согласованный канал уведомлений.
+receivers:
+  - name: local-sink

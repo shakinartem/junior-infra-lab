@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: junior-infra-lab
+    orgId: 1
+    folder: Junior Infra Lab
+    type: file
+    disableDeletion: true
+    editable: false
+    options:
+      path: /var/lib/grafana/dashboards

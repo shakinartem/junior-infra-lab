@@ -1,0 +1,17 @@
+---
+- name: Проверить конфигурацию Prometheus
+  ansible.builtin.stat:
+    path: "{{ infra_lab_project_dir }}/monitoring/prometheus.yml"
+  register: prometheus_config
+
+- name: Проверить правила алертинга
+  ansible.builtin.stat:
+    path: "{{ infra_lab_project_dir }}/monitoring/alerts.yml"
+  register: alerts_config
+
+- name: Убедиться, что observability-файлы существуют
+  ansible.builtin.assert:
+    that:
+      - prometheus_config.stat.exists
+      - alerts_config.stat.exists
+    fail_msg: "Не найден обязательный файл monitoring-конфигурации."

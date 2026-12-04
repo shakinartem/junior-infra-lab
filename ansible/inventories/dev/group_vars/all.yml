@@ -1,0 +1,3 @@
+infra_lab_project_dir: "{{ playbook_dir }}/../.."
+infra_lab_start_compose: false
+infra_lab_compose_file: "{{ infra_lab_project_dir }}/compose.yaml"
