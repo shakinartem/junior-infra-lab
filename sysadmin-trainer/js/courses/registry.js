@@ -243,4 +243,16 @@ const COURSES = [
         exam: typeof JOB_EXAM !== 'undefined' ? JOB_EXAM : null,
         placement: typeof JOB_PLACEMENT !== 'undefined' ? JOB_PLACEMENT : null,
     },
+    {
+        id: 'jobs-lab',
+        icon: '🧪',
+        title: 'Лаборатория вакансий',
+        subtitle: 'Терминал, 7 лаб: инциденты, диск, systemd, firewall, Docker',
+        description: 'Практика на виртуальном srv-lab: разбор 502, упавший диск с cron-ротацией, systemd-юнит, firewall и SSH, упавший Docker-контейнер, нагрузка CPU и финальный инцидент без подсказок. Проверка по состоянию машины: файлы, сервисы, контейнеры, процессы.',
+        type: 'terminal',
+        accent: '#22c55e',
+        lessons: typeof JOB_LAB_LESSONS !== 'undefined' ? JOB_LAB_LESSONS : [],
+        exam: typeof JOB_LAB_EXAM !== 'undefined' ? JOB_LAB_EXAM : null,
+        placement: typeof JOB_LAB_PLACEMENT !== 'undefined' ? JOB_LAB_PLACEMENT : null,
+    },
 ];

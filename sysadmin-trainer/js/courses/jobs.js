@@ -178,6 +178,131 @@ const JOB_LESSONS = [
             },
         ],
     },
+    {
+        id: 8,
+        title: 'Логи: grep, awk, cat без боли',
+        goal: 'Гонять данные по логам: grep по фрагменту, awk по полям, подсчёт строк.',
+        steps: [
+            {
+                title: 'grep по фрагменту',
+                theory: '<p>grep ищет по регулярному выражению. Пример: <code>grep "connection refused" /var/log/nginx/error.log</code> — сразу даёт строки с причиной отказа.</p>',
+                exercises: [
+                    { type: 'input', prompt: 'Команда, ищущая строки со словом refused:', answer: 'grep refused /var/log/nginx/error.log', accept: ['grep refused /var/log/nginx/error.log'] },
+                    { type: 'input', prompt: 'Файл, в который nginx пишет ошибки:', answer: '/var/log/nginx/error.log', accept: ['/var/log/nginx/error.log'] },
+                ]
+            },
+            {
+                title: 'awk по полям',
+                theory: '<p>awk фильтрует и печатает по полям: <code>awk /error/ /var/log/syslog</code>. В реальной работе awk часто заменяет длинные пайпы.</p>',
+                exercises: [
+                    { type: 'input', prompt: 'Команда, печатающая строки с error из /var/log/syslog через awk:', answer: "awk '/error/' /var/log/syslog", accept: ["awk '/error/' /var/log/syslog"] },
+                    { type: 'choice', prompt: 'В пайпе awk печатает первое поле каждой строки:', options: ['печатает первое поле каждой строки', 'сортирует строки'], answer: 0 },
+                ]
+            },
+            {
+                title: 'Считаем строки',
+                theory: '<p><code>wc -l file</code> — число строк. <code>head -n 10</code> / <code>tail -n 10</code> — начало и конец файла.</p>',
+                exercises: [
+                    { type: 'input', prompt: 'Команда, считающая строки в файле:', answer: 'wc -l file', accept: ['wc -l file'] },
+                    { type: 'choice', prompt: 'Что делает tail -n 10 file:', options: ['показывает последние 10 строк', 'первые 10 строк'], answer: 0 },
+                ]
+            },
+        ]
+    },
+    {
+        id: 9,
+        title: 'Docker на собеседовании',
+        goal: 'Управлять контейнерами: ps, logs, start/stop, compose.',
+        steps: [
+            {
+                title: 'Мониторинг контейнеров',
+                theory: '<p><code>docker ps</code> — только запущенные; <code>docker ps -a</code> — все. <code>docker logs имя</code> — логи, <code>docker images</code> — образы.</p>',
+                exercises: [
+                    { type: 'input', prompt: 'Команда, чтобы увидеть все контейнеры, включая остановленные:', answer: 'docker ps -a', accept: ['docker ps -a'] },
+                    { type: 'input', prompt: 'Команда, чтобы посмотреть логи контейнера app-lab:', answer: 'docker logs app-lab', accept: ['docker logs app-lab'] },
+                    { type: 'choice', prompt: 'Команда для списка образов:', options: ['docker images', 'docker ps'], answer: 0 },
+                ]
+            },
+            {
+                title: 'Жизненный цикл',
+                theory: '<p><code>docker start</code> поднимает остановленный контейнер; <code>docker stop</code> останавливает. Compose: <code>docker compose ps/up/down/restart</code>.</p>',
+                exercises: [
+                    { type: 'input', prompt: 'Команда, чтобы поднять остановленный контейнер web-old:', answer: 'docker start web-old', accept: ['docker start web-old'] },
+                    { type: 'choice', prompt: 'Что делает docker compose restart:', options: ['перезапускает контейнеры из compose-файла', 'удаляет контейнеры'], answer: 0 },
+                ]
+            },
+        ]
+    },
+    {
+        id: 10,
+        title: 'Сети: диагностика связи',
+        goal: 'Проверять порты, слушателей и HTTP-доступность сервисов.',
+        steps: [
+            {
+                title: 'Порты и слушатели',
+                theory: '<p><code>ss -lntp</code> показывает слушающие TCP-порты и процессы. <code>curl -i</code> — проверка HTTP-ответа. <code>dig</code> — разрешение имени.</p>',
+                exercises: [
+                    { type: 'choice', prompt: 'Команда, чтобы показать слушающие порты:', options: ['ss -lntp', 'df -h'], answer: 0 },
+                    { type: 'input', prompt: 'Команда для проверки приложения по имени:', answer: 'curl -i http://app-lab.local', accept: ['curl -i http://app-lab.local'] },
+                    { type: 'input', prompt: 'Команда для разрешения имени в IP:', answer: 'dig app-lab.local', accept: ['dig app-lab.local'] },
+                ]
+            },
+            {
+                title: 'Файрвол на практике',
+                theory: '<p><code>ufw status</code> — правила и состояние; <code>ufw allow/deny порт</code>; <code>ufw enable</code> включает firewall.</p>',
+                exercises: [
+                    { type: 'input', prompt: 'Команда, чтобы разрешить порт 8080:', answer: 'ufw allow 8080/tcp', accept: ['ufw allow 8080/tcp'] },
+                    { type: 'choice', prompt: 'Что делает ufw status:', options: ['показывает правила и состояние firewall', 'перезапускает firewall'], answer: 0 },
+                ]
+            },
+        ]
+    },
+    {
+        id: 11,
+        title: 'Пользователи, права и SSH',
+        goal: 'Создавать пользователей, управлять правами и безопасной конфигурацией SSH.',
+        steps: [
+            {
+                title: 'Создание пользователя',
+                theory: '<p><code>useradd -m имя</code> создаёт пользователя с домашним каталогом. Членство в sudo даёт права администратора через группу.</p>',
+                exercises: [
+                    { type: 'input', prompt: 'Команда, чтобы создать пользователя bob:', answer: 'useradd -m bob', accept: ['useradd -m bob'] },
+                    { type: 'choice', prompt: 'Что делает -m при useradd:', options: ['создаёт домашний каталог', 'переименовывает пользователя'], answer: 0 },
+                ]
+            },
+            {
+                title: 'Права на файлы',
+                theory: '<p><code>chmod</code> задаёт права. <code>600</code> — только владельцу чтение и запись (секреты). <code>ls -l</code> показывает права.</p>',
+                exercises: [
+                    { type: 'input', prompt: 'Команда, чтобы оставить файлу права только владельцу (rw):', answer: 'chmod 600 file', accept: ['chmod 600 file'] },
+                    { type: 'choice', prompt: 'Что значит chmod 644:', options: ['владелец r/w, остальные r', 'только r/w у всех'], answer: 0 },
+                ]
+            },
+            {
+                title: 'Безопасность SSH',
+                theory: '<p>Безопасные значения в <code>/etc/ssh/sshd_config</code>: <code>PasswordAuthentication no</code>, <code>PubkeyAuthentication yes</code>, <code>PermitRootLogin no</code>.</p>',
+                exercises: [
+                    { type: 'choice', prompt: 'Правило, безопасное по умолчанию:', options: ['PasswordAuthentication no', 'PasswordAuthentication yes'], answer: 0 },
+                    { type: 'input', prompt: 'Команда, чтобы посмотреть конфиг SSH:', answer: 'cat /etc/ssh/sshd_config', accept: ['cat /etc/ssh/sshd_config'] },
+                ]
+            },
+        ]
+    },
+    {
+        id: 12,
+        title: 'Вопросы для собеседования (STAR)',
+        goal: 'Отвечать структурированно: ситуация, задача, действие, результат.',
+        steps: [
+            {
+                title: 'Структура ответа',
+                theory: '<p>STAR: Situation, Task, Action, Result. На интервью описывают контекст, задачу, что сделали (и почему так), и результат с проверкой: метрика, код ответа, отсутствие ошибок.</p>',
+                exercises: [
+                    { type: 'choice', prompt: 'Пункт STAR, который показывает результат:', options: ['Result', 'Action'], answer: 0 },
+                    { type: 'choice', prompt: 'Ситуация — это…', options: ['контекст и факт', 'ваши действия'], answer: 0 },
+                ]
+            },
+        ]
+    },
 ];
 const JOB_EXAM = {
     title: 'Экзамен по вакансиям SysAdmin',
@@ -239,6 +364,7 @@ const JOB_PLACEMENT = {
         { min: 40, name: 'База есть', startLesson: 3, comment: 'Bash и systemd в порядке: переходи к ssh и firewall.' },
         { min: 70, name: 'Уверенный уровень', startLesson: 5, comment: 'Сильная база: мониторинг, runbook и бэкапы.' },
         { min: 90, name: 'Продвинутый', startLesson: 7, comment: 'Сильный уровень: CI/CD, Ansible и SQL.' },
+        { min: 110, name: 'Эксперт', startLesson: 8, comment: 'Логи, Docker, сети и безопасность.' },
     ],
     questions: [
         { type: 'input', prompt: 'Команда для перечитки юнитов:', answer: 'systemctl daemon-reload', accept: ['systemctl daemon-reload'] },

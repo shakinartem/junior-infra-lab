@@ -43,6 +43,7 @@ const files = [
     'js/courses/probability.js', 'js/courses/marketing.js', 'js/courses/networks.js', 'js/courses/kubernetes.js', 'js/courses/ansible.js', 'js/courses/monitoring.js',
     'js/courses/interview.js',
     'js/courses/jobs.js',
+    'js/courses/jobs-lab.js',
     'js/courses/registry.js',
 ];
 for (const f of files) {
@@ -59,10 +60,10 @@ function check(name, ok, detail) {
 const COURSES = vm.runInContext('COURSES', ctx);
 const ExerciseChecks = vm.runInContext('ExerciseChecks', ctx);
 const VALID_TYPES = ['choice', 'input', 'translate', 'order', 'speaking', 'match', 'listening', 'listening-audio', 'written'];
-const KNOWN_IDS = ['sysadmin', 'english', 'esperanto', 'python', 'pentest', 'sql', 'git', 'crypto', 'networks', 'kubernetes', 'ansible', 'monitoring', 'math-analysis', 'diffeq', 'probability', 'marketing', 'jobs'];
+const KNOWN_IDS = ['sysadmin', 'english', 'esperanto', 'python', 'pentest', 'sql', 'git', 'crypto', 'networks', 'kubernetes', 'ansible', 'monitoring', 'math-analysis', 'diffeq', 'probability', 'marketing', 'jobs', 'jobs-lab'];
 
 console.log('=== Реестр курсов ===');
-check('Курсов 18', COURSES.length === 18, `найдено ${COURSES.length}`);
+check('Курсов 19', COURSES.length === 19, `найдено ${COURSES.length}`);
 for (const id of KNOWN_IDS) {
     check(`Курс "${id}" в реестре`, COURSES.some((c) => c.id === id));
 }
@@ -222,6 +223,19 @@ for (const course of studyCourses) {
     check(`[${course.id}] экзамен: структура корректна`, !bad, bad || '');
     check(`[${course.id}] экзамен: вопросов ≥ 12`, totalQ >= 12, `${totalQ}`);
     console.log(`     экзамен ${course.id}: ${exam.sections.length} секций, ${totalQ} вопросов`);
+}
+
+// Экзамен терминальной лаборатории: проверяется отдельно от study-курсов.
+{
+    const lab = COURSES.find((c) => c.id === 'jobs-lab');
+    const exam = lab && lab.exam;
+    check('[jobs-lab] экзамен есть', !!exam, exam ? '' : 'нет exam');
+    if (exam) {
+        const qs = (exam.sections || []).reduce((a, sec) => a + ((sec.questions || []).length), 0);
+        check('[jobs-lab] экзамен: title/intro', !!exam.title && !!exam.intro);
+        check('[jobs-lab] экзамен: секций ≥ 3', (exam.sections || []).length >= 3, `${(exam.sections || []).length}`);
+        check('[jobs-lab] экзамен: вопросов ≥ 12', qs >= 12, `${qs}`);
+    }
 }
 
 console.log('\n=== Английский: аудирование и секции экзамена ===');

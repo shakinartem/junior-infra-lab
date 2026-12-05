@@ -44,7 +44,7 @@ sandbox.window.document = sandbox.document;
 sandbox.window.addEventListener = () => {};
 
 const ctx = vm.createContext(sandbox);
-for (const f of ['js/fs.js', 'js/shell.js', 'js/lessons.js', 'js/lessons-advanced.js', 'js/speech.js', 'js/mic.js', 'js/ai.js', 'js/exercise.js', 'js/exam.js', 'js/placement.js', 'js/dialogue.js', 'js/conversation.js', 'js/mistakes.js', 'js/review.js', 'js/courses/english.js', 'js/courses/esperanto.js', 'js/courses/python.js', 'js/courses/pentest.js', 'js/courses/sql.js', 'js/courses/git.js', 'js/courses/crypto.js', 'js/courses/math-analysis.js', 'js/courses/diffeq.js', 'js/courses/probability.js', 'js/courses/marketing.js', 'js/courses/networks.js', 'js/courses/kubernetes.js', 'js/courses/ansible.js', 'js/courses/monitoring.js', 'js/courses/interview.js', 'js/courses/jobs.js', 'js/courses/registry.js', 'js/app.js']) {
+for (const f of ['js/fs.js', 'js/shell.js', 'js/lessons.js', 'js/lessons-advanced.js', 'js/speech.js', 'js/mic.js', 'js/ai.js', 'js/exercise.js', 'js/exam.js', 'js/placement.js', 'js/dialogue.js', 'js/conversation.js', 'js/mistakes.js', 'js/review.js', 'js/courses/english.js', 'js/courses/esperanto.js', 'js/courses/python.js', 'js/courses/pentest.js', 'js/courses/sql.js', 'js/courses/git.js', 'js/courses/crypto.js', 'js/courses/math-analysis.js', 'js/courses/diffeq.js', 'js/courses/probability.js', 'js/courses/marketing.js', 'js/courses/networks.js', 'js/courses/kubernetes.js', 'js/courses/ansible.js', 'js/courses/monitoring.js', 'js/courses/interview.js', 'js/courses/jobs.js', 'js/courses/jobs-lab.js', 'js/courses/registry.js', 'js/app.js']) {
     vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f });
 }
 
@@ -107,7 +107,7 @@ check('Статистика: строка словаря ошибок', els.stat
 
 // Новые курсы: реестр содержит все курсы и у каждого есть входной тест.
 const COURSES_APP = vm.runInContext('COURSES', ctx);
-check('Реестр: 18 курсов', COURSES_APP.length === 18);
+check('Реестр: 19 курсов', COURSES_APP.length === 19);
 check('Реестр: у всех курсов есть placement', COURSES_APP.every((c) => c.placement && c.placement.questions.length >= 10));
 
 // Повторение пройденного: расписание Лейтнера.

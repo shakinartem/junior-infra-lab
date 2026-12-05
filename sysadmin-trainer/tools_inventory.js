@@ -11,7 +11,7 @@ const files = [
     'js/courses/sql.js', 'js/courses/git.js', 'js/courses/crypto.js',
     'js/courses/networks.js', 'js/courses/kubernetes.js', 'js/courses/ansible.js',
     'js/courses/monitoring.js', 'js/courses/math-analysis.js', 'js/courses/diffeq.js',
-    'js/courses/probability.js', 'js/courses/marketing.js', 'js/courses/jobs.js', 'js/courses/registry.js',
+    'js/courses/probability.js', 'js/courses/marketing.js', 'js/courses/jobs.js', 'js/courses/jobs-lab.js', 'js/courses/registry.js',
 ];
 
 const sandbox = { console, window: {}, localStorage: { getItem: () => null, setItem() {} }, document: { addEventListener() {} } };

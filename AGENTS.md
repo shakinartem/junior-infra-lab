@@ -26,7 +26,7 @@ curl -fsS http://127.0.0.1:8890/api/build     # ожидается {"build": "..
 cd sysadmin-trainer && for t in test-*.js; do node "$t" || exit 1; done
 ```
 
-Ожидаемо: `test-courses.js` — 253 проверки, `test-app.js` — 48, остальные — без FAIL.
+Ожидаемо: `test-courses.js` — 263 проверки, `test-app.js` — 48, остальные — без FAIL.
 
 ## 3. Где что лежит
 
